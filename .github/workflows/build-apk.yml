@@ -4,35 +4,42 @@ name: Build NOCTURNE APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract project
+      - name: Extract Android project
         run: |
           mkdir project
-          unzip -o NOCTURNE_Telefon_Orqali_APK_Yigish.zip -d project
+          unzip -o NOCTURNE_Telefon_Orqali_APK_Yigish_FIXED.zip -d project
 
-      - name: Build APK
-        uses: gradle/gradle-build-action@v3
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-          arguments: -p project assembleDebug
+          cache-disabled: true
+
+      - name: Build APK
+        run: gradle -p project assembleDebug --no-daemon
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: NOCTURNE-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
